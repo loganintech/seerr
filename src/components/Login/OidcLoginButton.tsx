@@ -80,12 +80,6 @@ export default function OidcLoginButton({
         onClick={() => redirectToLogin()}
         className="w-full"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={provider.logo || '/images/openid.svg'}
-          alt={provider.name}
-          className="mr-2 max-h-5 w-5"
-        />
         <span className="min-w-0 truncate">{provider.name}</span>
       </ButtonWithLoader>
     </div>
