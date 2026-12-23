@@ -30,7 +30,8 @@ To begin setting up OpenID Connect, make the following updates:
 +        "issuerUrl": "https://example.com",
 +        "clientId": "seerr",
 +        "clientSecret": "SUPER_SECRET_STRING",
-+        "logo": "https://example.com/logo.png"
++        "logo": "https://example.com/logo.png",
++        "newUserLogin": true
 +      }
 +    ]
    }
@@ -91,23 +92,28 @@ The default scopes (`openid profile email`) are sufficient for most providers. O
 
 ## Provider Guides
 
-### Keycloak
+### Authentik
 
-To set up Keycloak, follow these steps:
+This guide assumes you already have a running Authentik instance. In the Authentik admin interface:
 
-1. First, create a new client in Keycloak.
-  ![Keycloak Step 1](./assets/oidc_keycloak_1.png)
+1. **Create the provider.** Go to **Applications → Providers → Create** and select **OAuth2/OpenID Provider**.
+   - **Name**: `Seerr` (or any name you prefer).
+   - **Client type**: `Confidential`.
+   - **Client ID**: `seerr` (or keep the auto-generated value).
+   - **Client secret**: copy the generated value (you can regenerate it if needed).
+   - **Authorization flow**: leave the default provider authorization flow.
+   - **Advanced protocol settings**: choose a **Signing Key** (certificate), and make sure the `openid`, `email`, and `profile` scope mappings are selected.
+   - **Redirect URIs**: add the following two URIs with **Strict** matching:
+     - `https://<your-seerr-url>/login`
+     - `https://<your-seerr-url>/profile/settings/linked-accounts`
 
-1. Set the client ID to `seerr`, and set the name to "Seerr" (or whatever you prefer).
-  ![Keycloak Step 2](./assets/oidc_keycloak_2.png)
+2. **Create the application.** Go to **Applications → Create**.
+   - **Name**: `Seerr`.
+   - **Slug**: `seerr`.
+   - **Provider**: select the provider you just created.
 
-1. Next, be sure to enable "Client authentication" in the capabilities section. The remaining defaults should be fine. 
-  ![Keycloak Step 3](./assets/oidc_keycloak_3.png)
+   The Issuer URL for Seerr is `https://<authentik-url>/application/o/<application-slug>/` — note the trailing slash. With the slug above, that is `https://<authentik-url>/application/o/seerr/`.
 
-1. Finally, set the root url to your Seerr instance's URL, and a wildcard `/*` as a valid redirect URL.
-  ![Keycloak Step 4](./assets/oidc_keycloak_4.png)
+3. **(Optional) Restrict who can sign in.** Open the application and use its **Policy / Group / User Bindings** tab to bind a group (for example, your Jellyfin/Media Server Users group). Authentik's authorization flow will then only allow members of those bindings to sign in.
 
-1. With all that set up, you should be able to configure Seerr to use Keycloak for authentication. Be sure to copy the client secret from the credentials page, as shown above. The issuer URL can be obtained from the "Realm Settings" page, by copying the link titled "OpenID Endpoint Configuration".
-  ![Keycloak Step 5](./assets/oidc_keycloak_5.png)
-
-1. Use `https://<keycloak-url>/realms/<realm>/` as the Issuer URL, replacing `<realm>` with your Keycloak realm name.
+4. **Configure Seerr.** Add a provider entry to `settings.json` using the Client ID, Client Secret, and Issuer URL from above, and set `"newUserLogin": true` if you want accounts to be created automatically for new users. Existing Seerr accounts can be linked to their Authentik login under **User Settings → Linked Accounts** (this uses the `/profile/settings/linked-accounts` redirect URI).
