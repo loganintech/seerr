@@ -1,4 +1,5 @@
 import ButtonWithLoader from '@app/components/Common/ButtonWithLoader';
+import defineMessages from '@app/utils/defineMessages';
 import {
   clearOidcProviderSlug,
   getOidcErrorMessage,
@@ -9,7 +10,11 @@ import {
 import type { PublicOidcProvider } from '@server/lib/settings';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
+
+const messages = defineMessages('components.Login', {
+  loginwithapp: 'Login with {appName}',
+});
 
 type OidcLoginButtonProps = {
   provider: PublicOidcProvider;
@@ -80,7 +85,12 @@ export default function OidcLoginButton({
         onClick={() => redirectToLogin()}
         className="w-full"
       >
-        <span className="min-w-0 truncate">{provider.name}</span>
+        <span className="min-w-0 truncate">
+          <FormattedMessage
+            {...messages.loginwithapp}
+            values={{ appName: provider.name }}
+          />
+        </span>
       </ButtonWithLoader>
     </div>
   );
