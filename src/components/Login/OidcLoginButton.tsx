@@ -74,18 +74,20 @@ export default function OidcLoginButton({
   );
 
   return (
-    <ButtonWithLoader
-      loading={loading}
-      onClick={() => redirectToLogin()}
-      className="min-w-0 flex-grow"
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={provider.logo || '/images/openid.svg'}
-        alt={provider.name}
-        className="mr-2 max-h-5 w-5"
-      />
-      <span className="min-w-0 truncate">{provider.name}</span>
-    </ButtonWithLoader>
+    <div className="shimmer min-w-0 flex-grow">
+      <ButtonWithLoader
+        loading={loading}
+        onClick={() => redirectToLogin()}
+        className="w-full"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={provider.logo || '/images/openid.svg'}
+          alt={provider.name}
+          className="mr-2 max-h-5 w-5"
+        />
+        <span className="min-w-0 truncate">{provider.name}</span>
+      </ButtonWithLoader>
+    </div>
   );
 }

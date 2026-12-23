@@ -586,3 +586,104 @@
 .ptr--box {
   margin-bottom: -13px !important;
 }
+/* Rainbow shimmer button (OIDC login). Ported from the Jellyfin branding CSS:
+ * .shimmer wraps the button; the button gets an opaque fill so the ::before
+ * ring and ::after glow only show outside its edges. The wrapper isolates the
+ * stacking context so z-index: -1 layers sit behind the button, not the page.
+ */
+.shimmer {
+  --shimmer-fill: #1b1b1b; /* must be opaque, or the rainbow shows through */
+  --shimmer-fill-hover: #262626;
+  --shimmer-ring: 2px;
+  --shimmer-glow: 12px;
+  --shimmer-speed: 6s; /* one rainbow lap; the glint passes twice per lap */
+
+  isolation: isolate;
+}
+
+.shimmer > button {
+  position: relative;
+  z-index: auto;
+  overflow: visible;
+  border-radius: 4px;
+  border-color: transparent;
+  background: var(--shimmer-fill);
+  color: #fff;
+  transition: background 0.2s;
+}
+
+.shimmer > button:is(:hover, :focus) {
+  background: var(--shimmer-fill-hover);
+  color: #fff;
+}
+
+/* ::before is the crisp ring, ::after is the blurred glow. */
+.shimmer > button::before,
+.shimmer > button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--shimmer-ring));
+  border-radius: calc(4px + var(--shimmer-ring));
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      100deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.95) 50%,
+      transparent 58%
+    ),
+    linear-gradient(
+      90deg,
+      #ff4d6d,
+      #ff9f1c,
+      #ffe14d,
+      #3ddc84,
+      #22c8ff,
+      #6f7bff,
+      #d65cff,
+      #ff4d6d
+    );
+  background-size: 200% 100%;
+  animation: rainbow-shimmer var(--shimmer-speed) linear infinite;
+}
+
+.shimmer > button::after {
+  inset: calc(-1 * var(--shimmer-ring) - 3px);
+  border-radius: calc(7px + var(--shimmer-ring));
+  filter: blur(var(--shimmer-glow));
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.shimmer > button:is(:hover, :focus)::after {
+  opacity: 0.95;
+}
+
+.shimmer > button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+@keyframes rainbow-shimmer {
+  from {
+    background-position:
+      400% 0,
+      200% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer > button::before,
+  .shimmer > button::after {
+    animation: none;
+    background-position:
+      100% 0,
+      0 0;
+  }
+}
